@@ -1,0 +1,899 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>CleanHouse ✨</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+
+  <style>
+    :root{
+      --bg:#f5f3ff;
+      --card:#ffffff;
+      --line:#e9d5ff;
+      --text:#0f172a;
+      --muted:#64748b;
+
+      --blue:#3b82f6;
+      --purple:#a855f7;
+      --green:#22c55e;
+      --amber:#f59e0b;
+      --pink:#ec4899;
+
+      --shadow: 0 1px 8px rgba(15, 23, 42, .10);
+      --shadow2: 0 10px 28px rgba(15, 23, 42, .12);
+    }
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      font-family:-apple-system, system-ui, Arial;
+      background: radial-gradient(1200px 800px at 10% 0%, #ede9fe, var(--bg));
+      color:var(--text);
+    }
+    header{
+      position:sticky; top:0; z-index:10;
+      padding:14px;
+      background:rgba(255,255,255,.85);
+      backdrop-filter: blur(10px);
+      border-bottom:1px solid rgba(233,213,255,.8);
+    }
+    h1{ margin:0 0 8px; font-size:18px; }
+    .row{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+    button{
+      border:none;
+      background:#fff;
+      padding:10px 12px;
+      border-radius:14px;
+      box-shadow: var(--shadow);
+      cursor:pointer;
+      font-size:14px;
+    }
+    button.primary{
+      background: linear-gradient(135deg, var(--blue), var(--purple));
+      color:#fff;
+      box-shadow: var(--shadow2);
+    }
+    button.danger{
+      background: linear-gradient(135deg, #fb7185, #ef4444);
+      color:#fff;
+    }
+    button:active{ transform:scale(.98); }
+    .pill{
+      font-size:12px;
+      padding:6px 10px;
+      border:1px solid rgba(233,213,255,.9);
+      border-radius:999px;
+      background:#fff;
+      color:var(--muted);
+      box-shadow: var(--shadow);
+    }
+
+    main{ padding:14px; max-width:1100px; margin:0 auto; }
+    .grid{ display:grid; grid-template-columns: 1.1fr 1fr; gap:12px; }
+    @media (max-width: 980px){ .grid{ grid-template-columns:1fr; } }
+
+    .card{
+      background:var(--card);
+      border:1px solid rgba(233,213,255,.9);
+      border-radius:18px;
+      padding:12px;
+      box-shadow: var(--shadow);
+    }
+    .card h2{ margin:0 0 10px; font-size:15px; }
+    .muted{ color:var(--muted); font-size:12px; line-height:1.35rem; }
+
+    select, input[type="text"], input[type="number"]{
+      width:100%;
+      border:1px solid rgba(233,213,255,.9);
+      border-radius:14px;
+      padding:10px 12px;
+      background:#fff;
+      font-size:14px;
+      box-shadow: var(--shadow);
+    }
+    .two{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    @media (max-width:520px){ .two{ grid-template-columns:1fr; } }
+
+    .rooms{
+      display:grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap:10px;
+    }
+    @media (max-width:520px){ .rooms{ grid-template-columns:1fr; } }
+
+    .roomCard{
+      border-radius:18px;
+      padding:12px;
+      border:1px solid rgba(233,213,255,.75);
+      background: linear-gradient(180deg, #ffffff, #faf5ff);
+      box-shadow: var(--shadow);
+      cursor:pointer;
+      position:relative;
+      overflow:hidden;
+    }
+    .roomCard::after{
+      content:"";
+      position:absolute; inset:-40px -40px auto auto;
+      width:140px; height:140px;
+      background: radial-gradient(circle at 30% 30%, rgba(236,72,153,.25), rgba(168,85,247,.12), transparent 70%);
+      transform: rotate(20deg);
+    }
+    .roomTop{ display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
+    .roomName{ font-weight:900; font-size:16px; }
+    .roomMeta{ font-size:12px; color:var(--muted); margin-top:2px; }
+    .progressWrap{ margin-top:10px; }
+    .bar{
+      height:10px;
+      background:#eee;
+      border-radius:999px;
+      overflow:hidden;
+      border:1px solid rgba(233,213,255,.7);
+    }
+    .fill{
+      height:100%;
+      width:0%;
+      background: linear-gradient(90deg, var(--green), var(--blue), var(--purple));
+      border-radius:999px;
+      transition: width .25s ease;
+    }
+
+    .badge{
+      font-size:12px;
+      padding:6px 10px;
+      border-radius:999px;
+      background:#fff;
+      border:1px solid rgba(233,213,255,.9);
+      box-shadow: var(--shadow);
+      white-space:nowrap;
+    }
+
+    .taskRow{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      padding:10px;
+      border-radius:16px;
+      border:1px solid rgba(233,213,255,.75);
+      background:#fff;
+      box-shadow: 0 1px 4px rgba(15,23,42,.06);
+      margin-bottom:8px;
+    }
+    .taskLeft{ display:flex; align-items:center; gap:10px; min-width:0; }
+    .tick{
+      width:28px; height:28px;
+      border-radius:10px;
+      border:2px solid rgba(168,85,247,.35);
+      display:flex; align-items:center; justify-content:center;
+      font-weight:900;
+      user-select:none;
+      flex:0 0 auto;
+    }
+    .done .tick{
+      background: linear-gradient(135deg, var(--green), #86efac);
+      border-color: rgba(34,197,94,.55);
+      color:#0b1220;
+    }
+    .taskText{ min-width:0; }
+    .taskTitle{
+      font-size:14px;
+      font-weight:800;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+    .taskSub{ font-size:12px; color:var(--muted); margin-top:2px; }
+    .taskRight{ display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end; }
+    .mini{
+      padding:8px 10px;
+      border-radius:12px;
+      font-size:13px;
+      box-shadow: var(--shadow);
+    }
+
+    .modeChips{ display:flex; gap:8px; flex-wrap:wrap; }
+    .chip{
+      border:1px solid rgba(233,213,255,.9);
+      background:#fff;
+      border-radius:999px;
+      padding:8px 10px;
+      box-shadow: var(--shadow);
+      cursor:pointer;
+      font-size:13px;
+      user-select:none;
+    }
+    .chip.on{
+      background: linear-gradient(135deg, rgba(59,130,246,.15), rgba(168,85,247,.18));
+      border-color: rgba(168,85,247,.45);
+      font-weight:900;
+    }
+
+    .confetti{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      display:none;
+      z-index:9999;
+    }
+    .toast{
+      position:fixed;
+      left:50%;
+      bottom:18px;
+      transform:translateX(-50%);
+      background:rgba(15,23,42,.92);
+      color:#fff;
+      padding:10px 12px;
+      border-radius:14px;
+      box-shadow: var(--shadow2);
+      font-size:13px;
+      display:none;
+      z-index:9999;
+    }
+    .hr{ border:none; border-top:1px solid rgba(233,213,255,.9); margin:12px 0; }
+  </style>
+</head>
+
+<body>
+<header>
+  <h1>🧼 CleanHouse ✨</h1>
+  <div class="row">
+    <button id="addRoomBtn" class="primary">+ Room</button>
+    <span class="pill" id="homePill">Your home</span>
+    <button id="exportBtn">Export</button>
+    <button id="resetBtn" class="danger">Reset</button>
+  </div>
+</header>
+
+<main>
+  <canvas id="confetti" class="confetti"></canvas>
+  <div id="toast" class="toast"></div>
+
+  <div class="grid">
+    <!-- Rooms -->
+    <div class="card">
+      <h2>🏠 Rooms</h2>
+      <div class="muted">Tap a room to start. Each room has smart defaults (skirting boards, windowsills, switches, door handles… the stuff people forget).</div>
+
+      <div style="margin-top:10px" class="two">
+        <div>
+          <div class="muted" style="margin-bottom:6px;">Filter</div>
+          <select id="freqFilter">
+            <option value="all">All tasks</option>
+            <option value="daily">Daily</option>
+            <option value="weekly" selected>Weekly</option>
+            <option value="monthly">Monthly</option>
+            <option value="deep">Deep</option>
+          </select>
+        </div>
+        <div>
+          <div class="muted" style="margin-bottom:6px;">Mode</div>
+          <div class="modeChips" id="modeChips"></div>
+        </div>
+      </div>
+
+      <div class="rooms" id="roomsGrid" style="margin-top:12px;"></div>
+    </div>
+
+    <!-- Room detail -->
+    <div class="card">
+      <div class="row" style="justify-content:space-between;">
+        <div>
+          <h2 id="roomTitle">Select a room</h2>
+          <div class="muted" id="roomSubtitle">Add rooms and customise tasks to match your home.</div>
+        </div>
+        <div class="row">
+          <button id="addTaskBtn">+ Task</button>
+          <button id="renameRoomBtn">Rename</button>
+          <button id="deleteRoomBtn" class="danger">Delete</button>
+        </div>
+      </div>
+
+      <hr class="hr"/>
+
+      <div class="two">
+        <div>
+          <div class="muted" style="margin-bottom:6px;">Quick actions</div>
+          <div class="row">
+            <button id="markAllBtn">Complete all shown</button>
+            <button id="clearShownBtn">Uncheck shown</button>
+          </div>
+        </div>
+        <div>
+          <div class="muted" style="margin-bottom:6px;">Room progress</div>
+          <div class="pill" id="progressPill">—</div>
+        </div>
+      </div>
+
+      <div style="margin-top:12px;" id="tasksList"></div>
+
+      <div id="emptyHint" class="muted" style="display:none; margin-top:10px;">
+        No tasks in this view. Try changing the filter or add a task ✨
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+  const STORAGE_KEY = "cleanhouse_v1";
+
+  const FREQ_LABEL = { daily:"Daily", weekly:"Weekly", monthly:"Monthly", deep:"Deep" };
+
+  // Fun modes: just filters how many tasks show (keeps it easy)
+  const MODES = [
+    { id:"normal", label:"✨ Normal", hint:"All tasks for selected frequency" },
+    { id:"tidy15", label:"🕒 15-min tidy", hint:"Shows top 5 tasks only" },
+    { id:"maintenance", label:"🧽 Maintenance", hint:"Shows core tasks only" },
+    { id:"deepboost", label:"🧹 Deep boost", hint:"Adds extra deep-clean items" }
+  ];
+
+  // Default room templates (includes “forgotten” stuff)
+  const ROOM_TEMPLATES = {
+    "Kitchen 🍳": [
+      t("🍽️ Worktops", "daily"),
+      t("🧼 Sink & taps", "daily"),
+      t("🗑️ Bin (inside + lid)", "weekly"),
+      t("🔥 Hob + knobs", "weekly"),
+      t("🪟 Windowsills", "weekly"),
+      t("🧱 Skirting boards", "monthly"),
+      t("🖐️ Switches", "weekly"),
+      t("🚪 Handles", "weekly"),
+      t("🧊 Fridge handles", "weekly"),
+      t("🧹 Under appliances", "deep"),
+      t("🧽 Splashback", "weekly"),
+      t("🧺 Cupboard fronts", "monthly")
+    ],
+    "Bathroom 🚿": [
+      t("🚽 Toilet (base + behind)", "weekly"),
+      t("🚿 Shower screen/tracks", "weekly"),
+      t("🪞 Mirror edges", "weekly"),
+      t("🧼 Sink & taps", "weekly"),
+      t("🪟 Windowsills", "monthly"),
+      t("🧱 Skirting boards", "monthly"),
+      t("🖐️ Switches", "weekly"),
+      t("🚪 Handles", "weekly"),
+      t("🧺 Laundry basket", "weekly"),
+      t("🧴 Soap tray", "weekly"),
+      t("🧹 Vents/extractor", "deep")
+    ],
+    "Living Room 🛋️": [
+      t("🧹 Vacuum floor/rug", "weekly"),
+      t("🪑 Under sofa/chairs", "deep"),
+      t("🪟 Windowsills", "weekly"),
+      t("🧱 Skirting boards", "monthly"),
+      t("🖐️ Switches", "weekly"),
+      t("🚪 Handles", "weekly"),
+      t("📺 TV + remote", "weekly"),
+      t("🕯️ Shelves/ornaments", "weekly"),
+      t("🪟 Curtains/blinds", "monthly")
+    ],
+    "Bedroom 🛏️": [
+      t("🛏️ Bedding", "weekly"),
+      t("🧹 Floors", "weekly"),
+      t("🪟 Windowsills", "monthly"),
+      t("🧱 Skirting boards", "monthly"),
+      t("🖐️ Switches", "weekly"),
+      t("🚪 Handles", "weekly"),
+      t("🧺 Laundry tidy", "daily"),
+      t("🧼 Surfaces", "weekly"),
+      t("🧹 Under bed", "deep")
+    ],
+    "Hall / Stairs 🚪": [
+      t("🧹 Vacuum/mop", "weekly"),
+      t("🧱 Skirting boards", "monthly"),
+      t("🚪 Handles", "weekly"),
+      t("🖐️ Switches", "weekly"),
+      t("🪟 Windowsills", "monthly"),
+      t("🧽 Door frames", "deep")
+    ],
+    "Utility 🧺": [
+      t("🧺 Laundry area tidy", "weekly"),
+      t("🧼 Surfaces", "weekly"),
+      t("🗑️ Bins", "weekly"),
+      t("🧱 Skirting boards", "monthly"),
+      t("🧹 Floor", "weekly"),
+      t("🧼 Machine seals", "monthly"),
+      t("🧹 Behind machines", "deep")
+    ]
+  };
+
+  // core tasks for “maintenance” mode
+  const MAINTENANCE_KEYWORDS = ["floor","vacuum","mop","surfaces","sink","toilet","bin","worktops","bedding"];
+
+  function t(name, freq){ return { id: cryptoId(), name, freq, done:false, lastDone:null, pinned:false }; }
+  function cryptoId(){
+    // lightweight id
+    return Math.random().toString(16).slice(2) + Date.now().toString(16);
+  }
+  function todayISO(){
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth()+1).padStart(2,"0");
+    const da = String(d.getDate()).padStart(2,"0");
+    return `${y}-${m}-${da}`;
+  }
+
+  function load(){
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if(!raw){
+        // start with a couple rooms
+        const rooms = [
+          makeRoom("Kitchen 🍳"),
+          makeRoom("Bathroom 🚿"),
+          makeRoom("Living Room 🛋️")
+        ];
+        const st = { rooms, selectedRoomId: rooms[0].id, freqFilter:"weekly", mode:"normal" };
+        save(st);
+        return st;
+      }
+      return JSON.parse(raw);
+    }catch{
+      localStorage.removeItem(STORAGE_KEY);
+      return load();
+    }
+  }
+  function save(st){ localStorage.setItem(STORAGE_KEY, JSON.stringify(st)); }
+
+  function makeRoom(name){
+    const template = ROOM_TEMPLATES[name] ? ROOM_TEMPLATES[name].map(x=>({...x, id: cryptoId()})) : [];
+    return { id: cryptoId(), name, tasks: template };
+  }
+
+  function percentDone(tasks){
+    if(!tasks.length) return 0;
+    const done = tasks.filter(x=>x.done).length;
+    return Math.round((done / tasks.length) * 100);
+  }
+
+  function toast(msg){
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.style.display = "block";
+    clearTimeout(toast._t);
+    toast._t = setTimeout(()=>{ el.style.display="none"; }, 1600);
+  }
+
+  // confetti for “room complete”
+  function confettiBurst(){
+    const canvas = document.getElementById("confetti");
+    const ctx = canvas.getContext("2d");
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    canvas.style.display = "block";
+
+    const pieces = Array.from({length: 120}).map(()=>({
+      x: Math.random()*canvas.width,
+      y: -20 - Math.random()*canvas.height*0.2,
+      r: 4 + Math.random()*6,
+      vy: 3 + Math.random()*6,
+      vx: -2 + Math.random()*4,
+      rot: Math.random()*Math.PI,
+      vr: -0.2 + Math.random()*0.4
+    }));
+
+    let frames = 0;
+    function tick(){
+      frames++;
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      for(const p of pieces){
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.vr;
+        ctx.save();
+        ctx.translate(p.x,p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = `hsla(${Math.floor(Math.random()*360)},90%,60%,0.9)`;
+        ctx.fillRect(-p.r/2,-p.r/2,p.r,p.r);
+        ctx.restore();
+      }
+      if(frames < 55) requestAnimationFrame(tick);
+      else canvas.style.display = "none";
+    }
+    requestAnimationFrame(tick);
+  }
+
+  function matchesMaintenance(taskName){
+    const s = taskName.toLowerCase();
+    return MAINTENANCE_KEYWORDS.some(k => s.includes(k));
+  }
+
+  function deepBoostExtras(roomName){
+    // small extra items for deep mode to make it feel “smart”
+    const base = [
+      "🧹 Behind furniture",
+      "🧼 Door frames",
+      "🧽 Vents",
+      "🪟 Window tracks",
+      "🧽 Radiators",
+      "🧱 Skirting boards (proper)"
+    ];
+    if(roomName.toLowerCase().includes("kitchen")) base.unshift("🧹 Under appliances (proper)");
+    if(roomName.toLowerCase().includes("bath")) base.unshift("🧽 Shower drain");
+    return base.map(n => ({ id:"__extra__"+n, name:n, freq:"deep", done:false, lastDone:null, pinned:true, extra:true }));
+  }
+
+  function filteredTasks(st, room){
+    const freq = st.freqFilter || "weekly";
+    const mode = st.mode || "normal";
+
+    // base list by frequency
+    let list = room.tasks.filter(x => freq === "all" ? true : x.freq === freq);
+
+    if(mode === "maintenance"){
+      list = list.filter(x => matchesMaintenance(x.name));
+    }
+
+    if(mode === "tidy15"){
+      // prioritise not-done then pinned, then first
+      const sorted = [...list].sort((a,b)=>{
+        const ad = a.done ? 1 : 0, bd = b.done ? 1 : 0;
+        if(ad !== bd) return ad - bd;
+        const ap = a.pinned ? 0 : 1, bp = b.pinned ? 0 : 1;
+        if(ap !== bp) return ap - bp;
+        return a.name.localeCompare(b.name);
+      });
+      list = sorted.slice(0,5);
+    }
+
+    if(mode === "deepboost"){
+      // show chosen frequency plus some deep extras (even if not in task list)
+      if(freq !== "deep") {
+        const extras = deepBoostExtras(room.name);
+        list = [...list, ...extras];
+      }
+    }
+
+    // pin to top
+    list = [...list].sort((a,b)=>{
+      const ap = a.pinned ? 0 : 1;
+      const bp = b.pinned ? 0 : 1;
+      if(ap !== bp) return ap - bp;
+      return a.name.localeCompare(b.name);
+    });
+
+    return list;
+  }
+
+  function render(){
+    const st = load();
+    document.getElementById("homePill").textContent = `Rooms: ${st.rooms.length}`;
+
+    // chips
+    const chips = document.getElementById("modeChips");
+    chips.innerHTML = "";
+    MODES.forEach(m=>{
+      const el = document.createElement("div");
+      el.className = "chip" + ((st.mode||"normal")===m.id ? " on" : "");
+      el.textContent = m.label;
+      el.title = m.hint;
+      el.addEventListener("click", ()=>{
+        const s = load();
+        s.mode = m.id;
+        save(s);
+        toast(m.hint);
+        render();
+      });
+      chips.appendChild(el);
+    });
+
+    // filter
+    const freqSel = document.getElementById("freqFilter");
+    freqSel.value = st.freqFilter || "weekly";
+
+    // rooms grid
+    const grid = document.getElementById("roomsGrid");
+    grid.innerHTML = "";
+    st.rooms.forEach(r=>{
+      const shown = filteredTasks(st, r).filter(x=>!x.extra);
+      const pct = percentDone(shown.length ? shown : r.tasks);
+      const doneCount = (shown.length ? shown : r.tasks).filter(x=>x.done).length;
+      const totalCount = (shown.length ? shown : r.tasks).length;
+
+      const el = document.createElement("div");
+      el.className = "roomCard";
+      el.addEventListener("click", ()=>{
+        const s = load();
+        s.selectedRoomId = r.id;
+        save(s);
+        render();
+      });
+
+      const active = (st.selectedRoomId === r.id);
+      el.style.outline = active ? "2px solid rgba(168,85,247,.55)" : "none";
+
+      el.innerHTML = `
+        <div class="roomTop">
+          <div>
+            <div class="roomName">${escapeHtml(r.name)}</div>
+            <div class="roomMeta">${FREQ_LABEL[st.freqFilter] || "All"} • ${doneCount}/${totalCount} done</div>
+          </div>
+          <div class="badge">${pct}%</div>
+        </div>
+        <div class="progressWrap">
+          <div class="bar"><div class="fill" style="width:${pct}%"></div></div>
+        </div>
+      `;
+      grid.appendChild(el);
+    });
+
+    // selected room
+    const room = st.rooms.find(x=>x.id === st.selectedRoomId);
+    const roomTitle = document.getElementById("roomTitle");
+    const roomSubtitle = document.getElementById("roomSubtitle");
+    const tasksList = document.getElementById("tasksList");
+    const emptyHint = document.getElementById("emptyHint");
+    const progressPill = document.getElementById("progressPill");
+
+    if(!room){
+      roomTitle.textContent = "Select a room";
+      roomSubtitle.textContent = "Add rooms and customise tasks to match your home.";
+      tasksList.innerHTML = "";
+      emptyHint.style.display = "none";
+      progressPill.textContent = "—";
+      return;
+    }
+
+    roomTitle.textContent = room.name;
+    roomSubtitle.textContent = `Filter: ${FREQ_LABEL[st.freqFilter] || "All"} • Mode: ${MODES.find(m=>m.id===st.mode)?.label || "✨ Normal"}`;
+
+    const shownTasks = filteredTasks(st, room);
+    const realShown = shownTasks.filter(x=>!x.extra);
+    const pct = percentDone(realShown.length ? realShown : room.tasks);
+    progressPill.textContent = `${pct}% complete`;
+
+    tasksList.innerHTML = "";
+    emptyHint.style.display = shownTasks.length ? "none" : "block";
+
+    shownTasks.forEach(task=>{
+      const row = document.createElement("div");
+      row.className = "taskRow" + (task.done ? " done" : "");
+      const last = task.lastDone ? `Last: ${task.lastDone}` : "Not yet";
+      const freq = FREQ_LABEL[task.freq] || task.freq;
+
+      row.innerHTML = `
+        <div class="taskLeft">
+          <div class="tick">${task.done ? "✓" : ""}</div>
+          <div class="taskText">
+            <div class="taskTitle">${escapeHtml(task.name)}</div>
+            <div class="taskSub">${freq} • ${last}${task.extra ? " • suggested" : ""}</div>
+          </div>
+        </div>
+        <div class="taskRight">
+          <button class="mini" data-act="pin">${task.pinned ? "⭐" : "☆"}</button>
+          <button class="mini" data-act="edit">Edit</button>
+          <button class="mini" data-act="del">Del</button>
+        </div>
+      `;
+
+      // toggle done by tapping left side
+      row.querySelector(".taskLeft").addEventListener("click", ()=>{
+        const s = load();
+        const rm = s.rooms.find(x=>x.id === s.selectedRoomId);
+        if(!rm) return;
+
+        // extras aren’t stored; tapping makes it “real”
+        if(task.extra){
+          const newTask = { id: cryptoId(), name: task.name, freq:"deep", done:true, lastDone: todayISO(), pinned:true };
+          rm.tasks.push(newTask);
+          save(s);
+          toast("Added + done ✨");
+          render();
+          return;
+        }
+
+        const tk = rm.tasks.find(x=>x.id === task.id);
+        if(!tk) return;
+        tk.done = !tk.done;
+        tk.lastDone = tk.done ? todayISO() : tk.lastDone;
+
+        save(s);
+        render();
+
+        // confetti if (real shown tasks) all done
+        const currentView = filteredTasks(s, rm).filter(x=>!x.extra);
+        if(currentView.length && currentView.every(x=>x.done)){
+          confettiBurst();
+          toast("Room complete! 🎉");
+        }
+      });
+
+      // actions
+      row.querySelector('[data-act="pin"]').addEventListener("click", (e)=>{
+        e.stopPropagation();
+        const s = load();
+        const rm = s.rooms.find(x=>x.id === s.selectedRoomId);
+        const tk = rm?.tasks.find(x=>x.id===task.id);
+        if(!tk) return;
+        tk.pinned = !tk.pinned;
+        save(s);
+        render();
+      });
+
+      row.querySelector('[data-act="edit"]').addEventListener("click", (e)=>{
+        e.stopPropagation();
+        if(task.extra){
+          toast("Tap it to add it ✨");
+          return;
+        }
+        const s = load();
+        const rm = s.rooms.find(x=>x.id === s.selectedRoomId);
+        const tk = rm?.tasks.find(x=>x.id===task.id);
+        if(!tk) return;
+
+        const newName = prompt("Task name", tk.name);
+        if(newName === null) return;
+
+        const newFreq = prompt("Frequency: daily / weekly / monthly / deep", tk.freq);
+        if(newFreq === null) return;
+
+        const nf = String(newFreq).trim().toLowerCase();
+        if(!["daily","weekly","monthly","deep"].includes(nf)){
+          toast("Use: daily/weekly/monthly/deep");
+          return;
+        }
+
+        tk.name = newName.trim() || tk.name;
+        tk.freq = nf;
+        save(s);
+        render();
+      });
+
+      row.querySelector('[data-act="del"]').addEventListener("click", (e)=>{
+        e.stopPropagation();
+        if(task.extra){
+          toast("Suggested task (not saved)");
+          return;
+        }
+        if(!confirm("Delete this task?")) return;
+        const s = load();
+        const rm = s.rooms.find(x=>x.id === s.selectedRoomId);
+        rm.tasks = rm.tasks.filter(x=>x.id !== task.id);
+        save(s);
+        render();
+      });
+
+      tasksList.appendChild(row);
+    });
+  }
+
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, (c)=>({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+  }
+
+  // UI wiring
+  document.getElementById("freqFilter").addEventListener("change", (e)=>{
+    const st = load();
+    st.freqFilter = e.target.value;
+    save(st);
+    render();
+  });
+
+  document.getElementById("addRoomBtn").addEventListener("click", ()=>{
+    const st = load();
+    const picks = Object.keys(ROOM_TEMPLATES);
+    const choice = prompt(
+      "Room name (tip: try one of these):\n" + picks.join("\n") + "\n\nOr type your own:",
+      "Bedroom 🛏️"
+    );
+    if(choice === null) return;
+
+    const name = choice.trim() || "New Room ✨";
+    const room = makeRoom(ROOM_TEMPLATES[name] ? name : name);
+    if(!ROOM_TEMPLATES[name]){
+      // if custom room, add a few smart defaults
+      room.tasks.push(t("🧹 Floors", "weekly"));
+      room.tasks.push(t("🧼 Surfaces", "weekly"));
+      room.tasks.push(t("🪟 Windowsills", "monthly"));
+      room.tasks.push(t("🧱 Skirting boards", "monthly"));
+      room.tasks.push(t("🖐️ Switches", "weekly"));
+      room.tasks.push(t("🚪 Handles", "weekly"));
+    }
+    st.rooms.push(room);
+    st.selectedRoomId = room.id;
+    save(st);
+    toast("Room added ✨");
+    render();
+  });
+
+  document.getElementById("addTaskBtn").addEventListener("click", ()=>{
+    const st = load();
+    const room = st.rooms.find(x=>x.id === st.selectedRoomId);
+    if(!room) return toast("Select a room first");
+    const name = prompt("Task (emoji first is fun!)", "🧱 Skirting boards");
+    if(name === null) return;
+    const freq = prompt("Frequency: daily / weekly / monthly / deep", "weekly");
+    if(freq === null) return;
+    const nf = String(freq).trim().toLowerCase();
+    if(!["daily","weekly","monthly","deep"].includes(nf)){
+      return toast("Use: daily/weekly/monthly/deep");
+    }
+    room.tasks.push({ id: cryptoId(), name: name.trim() || "New task", freq: nf, done:false, lastDone:null, pinned:false });
+    save(st);
+    toast("Task added ✅");
+    render();
+  });
+
+  document.getElementById("renameRoomBtn").addEventListener("click", ()=>{
+    const st = load();
+    const room = st.rooms.find(x=>x.id === st.selectedRoomId);
+    if(!room) return;
+    const name = prompt("New room name", room.name);
+    if(name === null) return;
+    room.name = name.trim() || room.name;
+    save(st);
+    render();
+  });
+
+  document.getElementById("deleteRoomBtn").addEventListener("click", ()=>{
+    const st = load();
+    const room = st.rooms.find(x=>x.id === st.selectedRoomId);
+    if(!room) return;
+    if(!confirm(`Delete "${room.name}" and all its tasks?`)) return;
+    st.rooms = st.rooms.filter(x=>x.id !== room.id);
+    st.selectedRoomId = st.rooms[0]?.id || null;
+    save(st);
+    toast("Room deleted");
+    render();
+  });
+
+  document.getElementById("markAllBtn").addEventListener("click", ()=>{
+    const st = load();
+    const room = st.rooms.find(x=>x.id === st.selectedRoomId);
+    if(!room) return;
+    const shown = filteredTasks(st, room).filter(x=>!x.extra);
+    const ids = new Set(shown.map(x=>x.id));
+    room.tasks.forEach(tk=>{
+      if(ids.has(tk.id)){
+        tk.done = true;
+        tk.lastDone = tk.lastDone || todayISO();
+      }
+    });
+    save(st);
+    confettiBurst();
+    toast("Nice one! 🎉");
+    render();
+  });
+
+  document.getElementById("clearShownBtn").addEventListener("click", ()=>{
+    const st = load();
+    const room = st.rooms.find(x=>x.id === st.selectedRoomId);
+    if(!room) return;
+    const shown = filteredTasks(st, room).filter(x=>!x.extra);
+    const ids = new Set(shown.map(x=>x.id));
+    room.tasks.forEach(tk=>{
+      if(ids.has(tk.id)) tk.done = false;
+    });
+    save(st);
+    toast("Unchecked");
+    render();
+  });
+
+  document.getElementById("exportBtn").addEventListener("click", async ()=>{
+    const st = load();
+    const blob = new Blob([JSON.stringify(st, null, 2)], { type:"application/json" });
+    const file = new File([blob], "cleanhouse-export.json", { type:"application/json" });
+
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: "CleanHouse Export" });
+    } else {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "cleanhouse-export.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      alert("Exported. If it didn’t download, open in Safari and try again.");
+    }
+  });
+
+  document.getElementById("resetBtn").addEventListener("click", ()=>{
+    if(!confirm("Reset everything? This clears all rooms + tasks.")) return;
+    localStorage.removeItem(STORAGE_KEY);
+    location.reload();
+  });
+
+  // initial render
+  render();
+</script>
+</body>
+</html>
